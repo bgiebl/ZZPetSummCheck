@@ -1,0 +1,209 @@
+<Ui xmlns="http://www.runewaker.com/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.runewaker.com/UI.xsd">
+	<CheckButton name="ZZPSC_IconTemplate" autoChecked="false" virtual="true">
+		<Scripts>
+			<OnClick>
+				ZZPSC_SelectIcon(this);
+			</OnClick>
+		</Scripts>
+		<Size>
+			<AbsDimension x="36" y="36"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture file="Interface\Buttons\QuickSlot-Normal">
+					<Size>
+						<AbsDimension x="64" y="64"/>
+					</Size>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="BORDER">
+				<Texture name="$parentIcon">
+					<Size>
+						<AbsDimension x="32" y="32"/>
+					</Size>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString name="$parentName" inherits="GameFontNormal">
+					<Size>
+						<AbsDimension x="32" y="16"/>
+					</Size>
+					<Anchors>
+						<Anchor point="BOTTOM">
+							<Offset>
+								<AbsDimension x="0" y="1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</CheckButton>
+
+	<Frame name="ZZPSC_IconSelection" inherits="UIPanelFrameTemplate" parent="UIParent" hidden="true">
+		<Anchors>
+			<Anchor point="TOPLEFT">
+				<Offset>
+					<AbsDimension x="100" y="104"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer>
+				<FontString name="ZZPSC_Title" inherits="GameTitleFont" text="Pet Icon Auswahl">
+					<Anchors>
+						<Anchor point="TOP">
+							<Offset>
+								<AbsDimension x="-15" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="ZZPSC_IconSelectionClose" inherits="UIPanelCloseButton">
+				<Anchors>
+					<Anchor point="TOPRIGHT">
+						<Offset>
+							<AbsDimension x="-4" y="-4"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						ZZPSC_IconSelection:Hide();
+					</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="ZZPSC_PrevButton" inherits="UIPanelButtonTemplate" text="Prev">
+				<Size>
+					<AbsDimension x="72" y="20"/>
+				</Size>
+				<Anchors>
+					<Anchor point="BOTTOMLEFT">
+						<Offset>
+							<AbsDimension x="36" y="-96"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						ZZPSC_SwapPageBwd();
+					</OnClick>
+				</Scripts>
+			</Button>
+			<Frame name="ZZPSC_PageFrame">
+				<Size>
+					<AbsDimension x="50" y="50"/>
+				</Size>
+				<Anchors>
+					<Anchor point="BOTTOM">
+						<Offset>
+							<AbsDimension x="-5" y="-62"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer>
+						<FontString name="ZZPSC_PageLabel" inherits="GameTitleFont" text="(1/1)"/>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Button name="ZZPSC_NextButton" inherits="UIPanelButtonTemplate" text="Next">
+				<Size>
+					<AbsDimension x="72" y="20"/>
+				</Size>
+				<Anchors>
+					<Anchor point="BOTTOMRIGHT">
+						<Offset>
+							<AbsDimension x="-75" y="-96"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						ZZPSC_SwapPageFwd();
+					</OnClick>
+				</Scripts>
+			</Button>
+			<Frame name="ZZPSC_IconGrid">
+				<Size>
+					<AbsDimension x="285" y="315"/>
+				</Size>
+				<Anchors>
+					<Anchor point="TOPLEFT">
+						<Offset>
+							<AbsDimension x="32" y="50"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<CheckButton name="ZZPSC_Icon1" inherits="ZZPSC_IconTemplate" id="1"/>
+					<CheckButton name="ZZPSC_Icon2" inherits="ZZPSC_IconTemplate" id="2"/>
+					<CheckButton name="ZZPSC_Icon3" inherits="ZZPSC_IconTemplate" id="3"/>
+					<CheckButton name="ZZPSC_Icon4" inherits="ZZPSC_IconTemplate" id="4"/>
+					<CheckButton name="ZZPSC_Icon5" inherits="ZZPSC_IconTemplate" id="5"/>
+					<CheckButton name="ZZPSC_Icon6" inherits="ZZPSC_IconTemplate" id="6"/>
+					<CheckButton name="ZZPSC_Icon7" inherits="ZZPSC_IconTemplate" id="7"/>
+					<CheckButton name="ZZPSC_Icon8" inherits="ZZPSC_IconTemplate" id="8"/>
+					<CheckButton name="ZZPSC_Icon9" inherits="ZZPSC_IconTemplate" id="9"/>
+					<CheckButton name="ZZPSC_Icon10" inherits="ZZPSC_IconTemplate" id="10"/>
+					<CheckButton name="ZZPSC_Icon11" inherits="ZZPSC_IconTemplate" id="11"/>
+					<CheckButton name="ZZPSC_Icon12" inherits="ZZPSC_IconTemplate" id="12"/>
+					<CheckButton name="ZZPSC_Icon13" inherits="ZZPSC_IconTemplate" id="13"/>
+					<CheckButton name="ZZPSC_Icon14" inherits="ZZPSC_IconTemplate" id="14"/>
+					<CheckButton name="ZZPSC_Icon15" inherits="ZZPSC_IconTemplate" id="15"/>
+					<CheckButton name="ZZPSC_Icon16" inherits="ZZPSC_IconTemplate" id="16"/>
+					<CheckButton name="ZZPSC_Icon17" inherits="ZZPSC_IconTemplate" id="17"/>
+					<CheckButton name="ZZPSC_Icon18" inherits="ZZPSC_IconTemplate" id="18"/>
+					<CheckButton name="ZZPSC_Icon19" inherits="ZZPSC_IconTemplate" id="19"/>
+					<CheckButton name="ZZPSC_Icon20" inherits="ZZPSC_IconTemplate" id="20"/>
+					<CheckButton name="ZZPSC_Icon21" inherits="ZZPSC_IconTemplate" id="21"/>
+					<CheckButton name="ZZPSC_Icon22" inherits="ZZPSC_IconTemplate" id="22"/>
+					<CheckButton name="ZZPSC_Icon23" inherits="ZZPSC_IconTemplate" id="23"/>
+					<CheckButton name="ZZPSC_Icon24" inherits="ZZPSC_IconTemplate" id="24"/>
+					<CheckButton name="ZZPSC_Icon25" inherits="ZZPSC_IconTemplate" id="25"/>
+					<CheckButton name="ZZPSC_Icon26" inherits="ZZPSC_IconTemplate" id="26"/>
+					<CheckButton name="ZZPSC_Icon27" inherits="ZZPSC_IconTemplate" id="27"/>
+					<CheckButton name="ZZPSC_Icon28" inherits="ZZPSC_IconTemplate" id="28"/>
+					<CheckButton name="ZZPSC_Icon29" inherits="ZZPSC_IconTemplate" id="29"/>
+					<CheckButton name="ZZPSC_Icon30" inherits="ZZPSC_IconTemplate" id="30"/>
+					<CheckButton name="ZZPSC_Icon31" inherits="ZZPSC_IconTemplate" id="31"/>
+					<CheckButton name="ZZPSC_Icon32" inherits="ZZPSC_IconTemplate" id="32"/>
+					<CheckButton name="ZZPSC_Icon33" inherits="ZZPSC_IconTemplate" id="33"/>
+					<CheckButton name="ZZPSC_Icon34" inherits="ZZPSC_IconTemplate" id="34"/>
+					<CheckButton name="ZZPSC_Icon35" inherits="ZZPSC_IconTemplate" id="35"/>
+					<CheckButton name="ZZPSC_Icon36" inherits="ZZPSC_IconTemplate" id="36"/>
+					<CheckButton name="ZZPSC_Icon37" inherits="ZZPSC_IconTemplate" id="37"/>
+					<CheckButton name="ZZPSC_Icon38" inherits="ZZPSC_IconTemplate" id="38"/>
+					<CheckButton name="ZZPSC_Icon39" inherits="ZZPSC_IconTemplate" id="39"/>
+					<CheckButton name="ZZPSC_Icon40" inherits="ZZPSC_IconTemplate" id="40"/>
+					<CheckButton name="ZZPSC_Icon41" inherits="ZZPSC_IconTemplate" id="41"/>
+					<CheckButton name="ZZPSC_Icon42" inherits="ZZPSC_IconTemplate" id="42"/>
+					<CheckButton name="ZZPSC_Icon43" inherits="ZZPSC_IconTemplate" id="43"/>
+					<CheckButton name="ZZPSC_Icon44" inherits="ZZPSC_IconTemplate" id="44"/>
+					<CheckButton name="ZZPSC_Icon45" inherits="ZZPSC_IconTemplate" id="45"/>
+					<CheckButton name="ZZPSC_Icon46" inherits="ZZPSC_IconTemplate" id="46"/>
+					<CheckButton name="ZZPSC_Icon47" inherits="ZZPSC_IconTemplate" id="47"/>
+					<CheckButton name="ZZPSC_Icon48" inherits="ZZPSC_IconTemplate" id="48"/>
+					<CheckButton name="ZZPSC_Icon49" inherits="ZZPSC_IconTemplate" id="49"/>
+					<CheckButton name="ZZPSC_Icon50" inherits="ZZPSC_IconTemplate" id="50"/>
+					<CheckButton name="ZZPSC_Icon51" inherits="ZZPSC_IconTemplate" id="51"/>
+					<CheckButton name="ZZPSC_Icon52" inherits="ZZPSC_IconTemplate" id="52"/>
+					<CheckButton name="ZZPSC_Icon53" inherits="ZZPSC_IconTemplate" id="53"/>
+					<CheckButton name="ZZPSC_Icon54" inherits="ZZPSC_IconTemplate" id="54"/>
+					<CheckButton name="ZZPSC_Icon55" inherits="ZZPSC_IconTemplate" id="55"/>
+					<CheckButton name="ZZPSC_Icon56" inherits="ZZPSC_IconTemplate" id="56"/>
+				</Frames>
+			</Frame>
+		</Frames>
+	</Frame>
+</Ui>
+

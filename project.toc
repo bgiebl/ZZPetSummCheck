@@ -1,0 +1,5 @@
+icon_data.lua
+plugin.lua
+icon_menu.xml
+locales/BASE.lua
+
