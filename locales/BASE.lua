@@ -59,5 +59,10 @@ return {
 	BUTTON_POWERPOTION_HINT = "Left click to start Power Potion leveling",
 	BUTTON_POWERPOTION_WARNING = "Feeding all %d Powerful Pet Growth Potions would exceed the 10,000 training-point cap by %d points.\n The remaining training points would be lost!\nDo you want to feed them anyway?",
 	POWERPOTION_FEED_SUMMARY = "Fed %d Powerful Pet Growth Potions.",
+	AUTO_EXCHANGE_LABEL = "Auto-exchange Enhancement Potions",
+	AUTO_EXCHANGE_DESC = "When talking to Pykesile, automatically trade Gold Eggs for Enhancement Potions.",
+	AUTO_EXCHANGE_NO_POTIONS = "No Gold Eggs found. Auto exchange paused.",
+	AUTO_EXCHANGE_SETTING_LABEL = "Show auto-exchange toggle",
+	AUTO_EXCHANGE_SETTING_DESC = "Displays the Enhancement Potion auto-exchange checkbox in the button dropdown.",
 }
 

@@ -148,6 +148,16 @@ if type(DetailDefaults) == "table" then
 end
 ZZPetSummCheck_Config.Details = DetailConfig
 
+if ZZPetSummCheck_Config.AutoExchangeEnhancementPotions == nil then
+	ZZPetSummCheck_Config.AutoExchangeEnhancementPotions = false
+end
+if ZZPetSummCheck_Config.ShowAutoExchangeToggle == nil then
+	ZZPetSummCheck_Config.ShowAutoExchangeToggle = true
+end
+if ZZPetSummCheck_Config.ShowAutoExchangeToggle == false then
+	ZZPetSummCheck_Config.AutoExchangeEnhancementPotions = false
+end
+
 ------------------------------------------------------------
 -- PERFORMANCE LOCALS --------------------------------------
 ------------------------------------------------------------
@@ -177,97 +187,14 @@ local GOLD_EGG_TRAINING_PER_ITEM = 50
 local POWER_POTION_TRAINING_PER_ITEM = 500
 local PET_TALENT_MAX = 10000
 local PET_TRAINING_MAX = 10000
-local MILLER_FEED_BATCH = 10
-local MILLER_FEED_TICK = 0.05
-local FEED_ADJUST_TIMER_KEY = "ZZPSC_FeedAdjust"
-local MILLER_FEED_TIMER_KEY = "ZZPSC_MillerFeedTimer"
-local MILLER_FEED_SUPPRESS_KEY = "ZZPSC_MillerSuppress"
-local MILLER_FEED_SUPPRESS_DURATION = 3
-local PendingFeed = nil
-local ActiveFeedSession = nil
-local ChatSuppressedUntil = 0
-local OriginalChatAddMessage
-local OriginalWarningAddMessage
-local TEXT_PET_FEED_SUCCESS = TEXT("SYS_PET_FEED_SUCCEED")
-local TEXT_PET_FEED_FAILED = TEXT("SYS_PET_FEED_FAILED")
-local TEXT_PET_FULL_WARNING = TEXT("SYS_GAMEMSGEVENT_900")
-local TEXT_PET_ITEM_FULL = TEXT("PET_ITEM_FULL")
-local function IsSuppressionActive()
-	return ChatSuppressedUntil ~= 0 and type(GetTime) == "function" and GetTime() < ChatSuppressedUntil
-end
 
-local function ClearMessageSuppression()
-	Lib.Timer.Remove(MILLER_FEED_SUPPRESS_KEY)
-	if OriginalChatAddMessage then
-		DEFAULT_CHAT_FRAME.AddMessage = OriginalChatAddMessage
-		OriginalChatAddMessage = nil
-	end
-	if OriginalWarningAddMessage then
-		WarningFrame.AddMessage = OriginalWarningAddMessage
-		OriginalWarningAddMessage = nil
-	end
-	ChatSuppressedUntil = 0
-end
-
-local function SuppressChatMessages(frame, message, ...)
-	if IsSuppressionActive() and type(message) == "string" then
-		if (TEXT_PET_FEED_SUCCESS and string.find(message, TEXT_PET_FEED_SUCCESS, 1, true))
-			or (TEXT_PET_FEED_FAILED and string.find(message, TEXT_PET_FEED_FAILED, 1, true))
-			or (TEXT_PET_ITEM_FULL and string.find(message, TEXT_PET_ITEM_FULL, 1, true)) then
-			return
-		end
-	end
-	if OriginalChatAddMessage then
-		return OriginalChatAddMessage(frame, message, ...)
-	end
-end
-
-local function SuppressWarningMessages(frame, message, ...)
-	if IsSuppressionActive() and type(message) == "string" then
-		if (TEXT_PET_FULL_WARNING and string.find(message, TEXT_PET_FULL_WARNING, 1, true))
-			or (TEXT_PET_ITEM_FULL and string.find(message, TEXT_PET_ITEM_FULL, 1, true)) then
-			return
-		end
-	end
-	if OriginalWarningAddMessage then
-		return OriginalWarningAddMessage(frame, message, ...)
-	end
-end
-
-local function EnableMessageSuppression()
-	if not OriginalChatAddMessage then
-		OriginalChatAddMessage = DEFAULT_CHAT_FRAME.AddMessage
-		DEFAULT_CHAT_FRAME.AddMessage = SuppressChatMessages
-	end
-	if not OriginalWarningAddMessage then
-		OriginalWarningAddMessage = WarningFrame.AddMessage
-		WarningFrame.AddMessage = SuppressWarningMessages
-	end
-	local now = type(GetTime) == "function" and GetTime() or 0
-	ChatSuppressedUntil = math.max(ChatSuppressedUntil or 0, now + MILLER_FEED_SUPPRESS_DURATION)
-	Lib.Timer.Remove(MILLER_FEED_SUPPRESS_KEY)
-	Lib.Timer.Add({MILLER_FEED_SUPPRESS_DURATION}, function()
-		local current = type(GetTime) == "function" and GetTime() or 0
-		if current >= ChatSuppressedUntil then
-			ClearMessageSuppression()
-		end
-	end, MILLER_FEED_SUPPRESS_KEY)
-end
-
-local function DisableMessageSuppression()
-	ChatSuppressedUntil = 0
-	ClearMessageSuppression()
-end
-local DETAIL_OPTIONS = {
-	{Key = "ShowName", Locale = "DETAIL_NAME"},
-	{Key = "ShowLevel", Locale = "DETAIL_LEVEL"},
-	{Key = "ShowStatus", Locale = "DETAIL_STATUS"},
-	{Key = "ShowLoyalty", Locale = "DETAIL_LOYALTY"},
-	{Key = "ShowHunger", Locale = "DETAIL_HUNGER"},
-	{Key = "ShowExperience", Locale = "DETAIL_EXPERIENCE"},
-	{Key = "ShowTalent", Locale = "DETAIL_TALENT"},
-	{Key = "ShowTraining", Locale = "DETAIL_TRAINING"},
-}
+Plugin.Constants = Plugin.Constants or {}
+Plugin.Constants.BAG_SLOT_MAX = BAG_SLOT_MAX
+Plugin.Constants.PET_TRAINING_MAX = PET_TRAINING_MAX
+Plugin.Constants.FOOD_MILLER_CAKE_ID = FOOD_MILLER_CAKE_ID
+Plugin.Constants.GOLD_EGG_ITEM_ID = GOLD_EGG_ITEM_ID
+Plugin.Constants.POWER_POTION_ITEM_ID = POWER_POTION_ITEM_ID
+Plugin.Constants.POWER_POTION_ITEM_NAME = POWER_POTION_ITEM_NAME
 
 local FEED_CONFIGS = {
 	Miller = {
@@ -296,152 +223,50 @@ local FEED_CONFIGS = {
 	},
 }
 
-local function ResolveFeedItemName(config, defaultName)
-	if defaultName and defaultName ~= "" then
-		return defaultName
-	end
-	if not config.itemId or not GetBagItemInfo then
-		return defaultName
-	end
-	for bagSlot = 1, BAG_SLOT_MAX do
-		local _, _, name = GetBagItemInfo(bagSlot)
-		if name and name ~= "" then
-			if GetBagItemLink then
-				local link = GetBagItemLink(bagSlot)
-				if link then
-					local id = tonumber(string.match(link, "Hitem:(%d+):"))
-					if id == config.itemId then
-						return name
-					end
-				end
-			end
-		end
-	end
-	return defaultName
+Plugin.FeedConfigs = FEED_CONFIGS
+Core.Feed = Core.Feed or {}
+Core.Feed.Configs = FEED_CONFIGS
+
+local feedModulePath = ROOT.."/feed.lua"
+local feedOk, feedErr = pcall(dofile, feedModulePath)
+if not feedOk then
+	Lib.Print(string.format("|cffff0000Failed to load feed module: %s|r", tostring(feedErr)), System, true)
 end
 
-local function StartFeedJob(config)
-	local slot = Variables.SelectedSlot or 1
-	if not GetPetItemName or not GetPetItemName(slot) then
-		return
-	end
-
-	local totalCount = GetBagItemCount and GetBagItemCount(config.itemId) or 0
-	if totalCount <= 0 then
-		if DEFAULT_CHAT_FRAME then
-			DEFAULT_CHAT_FRAME:AddMessage(TEXT("SYS_ITEM_NOT_FIND"))
-		end
-		return
-	end
-
-	local trainingPerItem = config.trainingPerItem or 0
-	local currentTraining = GetPetItemAbility and GetPetItemAbility(slot, "UNDERGO") or 0
-	local projectedTraining = currentTraining + (totalCount * trainingPerItem)
-	local now = type(GetTime) == "function" and GetTime() or 0
-	local feedItemName = ResolveFeedItemName(config, config.feedItemName or config.itemName)
-
-	local isContinuation = ActiveFeedSession
-		and ActiveFeedSession.itemId == config.itemId
-		and ActiveFeedSession.inProgress
-
-	if not isContinuation then
-		ActiveFeedSession = {
-			itemId = config.itemId,
-			total = totalCount,
-			inProgress = true,
-			summaryLocale = config.summaryLocale or "MILLER_FEED_SUMMARY",
-		}
-	else
-		ActiveFeedSession.summaryLocale = config.summaryLocale or ActiveFeedSession.summaryLocale
-		if not ActiveFeedSession.total then
-			ActiveFeedSession.total = totalCount
-		end
-		ActiveFeedSession.inProgress = true
-	end
-
-	local sessionTotal = ActiveFeedSession and ActiveFeedSession.total or totalCount
-
-	local job = {
-		slot = slot,
-		total = totalCount,
-		remaining = totalCount,
-		fedAny = false,
-		fedTotal = 0,
-		feedItemName = feedItemName or "",
-		summaryLocale = config.summaryLocale or "MILLER_FEED_SUMMARY",
-		trainingPerItem = trainingPerItem,
-		suppressUntil = now + MILLER_FEED_SUPPRESS_DURATION,
-		config = config,
-		initialCount = totalCount,
-		sessionTotal = sessionTotal,
-		sessionItemId = config.itemId,
-	}
-
-	Lib.Timer.Remove(FEED_ADJUST_TIMER_KEY)
-
-	if projectedTraining > PET_TRAINING_MAX then
-		Lib.Timer.Remove(MILLER_FEED_TIMER_KEY)
-		job.capOverflow = projectedTraining - PET_TRAINING_MAX
-		job.warningLocale = config.warningLocale
-		PendingFeed = job
-		local warningKey = config.warningLocale or "BUTTON_FEED_MILLER_WARNING"
-		if StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"] then
-			StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"].text = string.format(Locale.Get(warningKey), totalCount, job.capOverflow or 0)
-		end
-		StaticPopup_Show("ZZPETSUMMCHECK_FEED_CONFIRM")
-		return
-	end
-
-	PendingFeed = job
-	EnableMessageSuppression()
-	ScheduleSuppressionAdjustment(job)
-	Core.ExecuteFeedJob(job)
+local iconMenuPath = ROOT.."/icon_sel/icon_menu.lua"
+local iconOk, iconErr = pcall(dofile, iconMenuPath)
+if not iconOk then
+	Lib.Print(string.format("|cffff0000Failed to load icon menu module: %s|r", tostring(iconErr)), System, true)
 end
 
-AdjustSuppressionWindow = function(job)
-	if PendingFeed ~= job then
-		return
-	end
-	local nowTime = type(GetTime) == "function" and GetTime() or 0
-	local startTime = job.startTime or nowTime
-	local elapsed = nowTime - startTime
-	local fedTotal = job.fedTotal or 0
-	if elapsed <= 0 or fedTotal <= 0 then
-		job.suppressUntil = math.max(job.suppressUntil or 0, nowTime + MILLER_FEED_SUPPRESS_DURATION)
-		ChatSuppressedUntil = math.max(ChatSuppressedUntil or 0, job.suppressUntil or nowTime)
-		return
-	end
-	local remainingItems = job.remaining or 0
-	if remainingItems <= 0 then
-		return
-	end
-	local feedRate = fedTotal / elapsed
-	if feedRate <= 0 then
-		job.suppressUntil = math.max(job.suppressUntil or 0, nowTime + MILLER_FEED_SUPPRESS_DURATION)
-		ChatSuppressedUntil = math.max(ChatSuppressedUntil or 0, job.suppressUntil or nowTime)
-		return
-	end
-	local remainingTime = remainingItems / feedRate
-	local projected = remainingTime * 1.5
-	local newDeadline = nowTime + projected
-	job.suppressUntil = math.max(job.suppressUntil or 0, newDeadline)
-	ChatSuppressedUntil = math.max(ChatSuppressedUntil or 0, job.suppressUntil or nowTime)
+local autoExchangePath = ROOT.."/auto_exchange.lua"
+local autoOk, autoErr = pcall(dofile, autoExchangePath)
+if not autoOk then
+	Lib.Print(string.format("|cffff0000Failed to load auto exchange module: %s|r", tostring(autoErr)), System, true)
 end
 
-ScheduleSuppressionAdjustment = function(job)
-	local nowTime = type(GetTime) == "function" and GetTime() or 0
-	job.startTime = nowTime
-	job.suppressUntil = math.max(job.suppressUntil or 0, nowTime + MILLER_FEED_SUPPRESS_DURATION)
-	ChatSuppressedUntil = math.max(ChatSuppressedUntil or 0, job.suppressUntil or nowTime)
-	Lib.Timer.Remove(FEED_ADJUST_TIMER_KEY)
-	Lib.Timer.Add({2}, function()
-		AdjustSuppressionWindow(job)
-	end, FEED_ADJUST_TIMER_KEY)
-end
+local DETAIL_OPTIONS = {
+	{Key = "ShowName", Locale = "DETAIL_NAME"},
+	{Key = "ShowLevel", Locale = "DETAIL_LEVEL"},
+	{Key = "ShowStatus", Locale = "DETAIL_STATUS"},
+	{Key = "ShowLoyalty", Locale = "DETAIL_LOYALTY"},
+	{Key = "ShowHunger", Locale = "DETAIL_HUNGER"},
+	{Key = "ShowExperience", Locale = "DETAIL_EXPERIENCE"},
+	{Key = "ShowTalent", Locale = "DETAIL_TALENT"},
+	{Key = "ShowTraining", Locale = "DETAIL_TRAINING"},
+}
 
 function Locale.Get(key)
 	return Plugin.Locales[key] or key
 end
+
+table.insert(Settings, {
+	Name = "ShowAutoExchangeToggle",
+	Default = true,
+	Type = "CheckButton",
+	Title = Locale.Get("AUTO_EXCHANGE_SETTING_LABEL"),
+	Description = {Locale.Get("AUTO_EXCHANGE_SETTING_DESC")},
+})
 for _, setting in ipairs(Settings) do
 	if setting.Name == "OpenIconMenu" then
 		setting.Description = {Locale.Get("OPENICONMENU_DESC")}
@@ -564,6 +389,10 @@ function Core.Init()
 			"|cffaaaaaa"..Locale.Get("TRANSLATOR").."|r",
 		}
 	})
+	local autoExchange = Core.AutoExchange
+	if autoExchange and autoExchange.SetEnabled then
+		autoExchange.SetEnabled(ZZPetSummCheck_Config.AutoExchangeEnhancementPotions)
+	end
 	Lib.Print(Locale.Get("INITDONE"), System, true)
 end
 
@@ -652,6 +481,19 @@ function ApplyFn.IconPath(_, newValue)
 		Variables.IconPath = stored
 	end
 	Core.UpdateIcon()
+end
+
+function ApplyFn.ShowAutoExchangeToggle(_, newValue)
+	local enabled = newValue == true or newValue == 1
+	ZZPetSummCheck_Config.ShowAutoExchangeToggle = enabled
+	if not enabled then
+		ZZPetSummCheck_Config.AutoExchangeEnhancementPotions = false
+		local autoExchange = Core.AutoExchange
+		if autoExchange and autoExchange.SetEnabled then
+			autoExchange.SetEnabled(false)
+		end
+	end
+	SaveVariables("ZZPetSummCheck_Config")
 end
 
 ------------------------------------------------------------
@@ -852,91 +694,6 @@ function Core.OpenDetailsMenu()
 	awsmDropdown.Open(dropdown)
 end
 
-local function FeedItemToPet(slot, itemName)
-	local foodName = itemName
-	local foodCount = GetPetFeedItem(-1) or 0
-
-	for i = 1, foodCount do
-		SetPetFeedItem(i)
-		if GetPetFeedFoodItem() == foodName then
-			FeedPet(slot)
-			ClearPetFeedItem()
-			return true
-		end
-	end
-
-	ClearPetFeedItem()
-	return false
-end
-
-local function ProcessFeedJob()
-	local feedData = PendingFeed
-	if not feedData then
-		Lib.Timer.Remove(MILLER_FEED_TIMER_KEY)
-		return
-	end
-
-	if feedData.suppressUntil then
-		ChatSuppressedUntil = math.max(ChatSuppressedUntil or 0, feedData.suppressUntil)
-	end
-
-	local processed = 0
-	while processed < MILLER_FEED_BATCH and feedData.remaining > 0 do
-		if not FeedItemToPet(feedData.slot, feedData.feedItemName) then
-			feedData.remaining = 0
-			break
-		end
-		feedData.fedAny = true
-		feedData.fedTotal = (feedData.fedTotal or 0) + 1
-		feedData.remaining = feedData.remaining - 1
-		processed = processed + 1
-	end
-
-	Core.UpdatePet()
-
-	if feedData.remaining <= 0 then
-		local config = feedData.config
-		local leftover = 0
-		if config and config.itemId and GetBagItemCount then
-			leftover = GetBagItemCount(config.itemId) or 0
-		end
-		if leftover > 0 and feedData.fedAny and config then
-			PendingFeed = nil
-			Lib.Timer.Remove(MILLER_FEED_TIMER_KEY)
-			Lib.Timer.Remove(FEED_ADJUST_TIMER_KEY)
-			if feedData.slot then
-				Variables.SelectedSlot = feedData.slot
-			end
-			StartFeedJob(config)
-			return
-		end
-
-		local sessionTotal = nil
-		if ActiveFeedSession and feedData.sessionItemId and ActiveFeedSession.itemId == feedData.sessionItemId then
-			sessionTotal = ActiveFeedSession.total
-			ActiveFeedSession.inProgress = false
-		elseif feedData.sessionTotal then
-			sessionTotal = feedData.sessionTotal
-		end
-		local totalFed = sessionTotal or feedData.initialCount or feedData.fedTotal or 0
-		PendingFeed = nil
-		Lib.Timer.Remove(MILLER_FEED_TIMER_KEY)
-		Lib.Timer.Remove(FEED_ADJUST_TIMER_KEY)
-		local summaryKey = feedData.summaryLocale or "MILLER_FEED_SUMMARY"
-		local summaryText = string.format(Locale.Get(summaryKey), totalFed)
-		local now = type(GetTime) == "function" and GetTime() or 0
-		ChatSuppressedUntil = math.max(ChatSuppressedUntil or 0, now + 1)
-		Lib.Timer.Remove(MILLER_FEED_SUPPRESS_KEY)
-		Lib.Timer.Add({1}, function()
-			if DEFAULT_CHAT_FRAME then
-				DEFAULT_CHAT_FRAME:AddMessage("|cffffd700"..summaryText.."|r")
-			end
-			DisableMessageSuppression()
-		end, MILLER_FEED_SUPPRESS_KEY)
-		ActiveFeedSession = nil
-	end
-end
-
 function Core.BuildStatusDropdown()
 	local totalCakes = GetBagItemCount and GetBagItemCount(FOOD_MILLER_CAKE_ID) or 0
 	local cakeCountTemplate = Locale.Get("BUTTON_FEED_MILLER_COUNT")
@@ -956,8 +713,39 @@ function Core.BuildStatusDropdown()
 	local potionNumStr = tostring(totalPotions)
 	local potionColoredCount = potionBaseCount:gsub(potionNumStr, "|cffffffff"..potionNumStr.."|cffffd700", 1)
 	local potionLine = "|cffffd700"..potionColoredCount.."|r"
-	return {
-		{
+
+	Variables.LastFeedCounts = Variables.LastFeedCounts or {}
+	Variables.LastFeedCounts[FOOD_MILLER_CAKE_ID] = totalCakes
+	Variables.LastFeedCounts[GOLD_EGG_ITEM_ID] = totalEggs
+	Variables.LastFeedCounts[POWER_POTION_ITEM_ID] = totalPotions
+
+	local autoExchangeEntry = {
+		Title = Locale.Get("AUTO_EXCHANGE_LABEL"),
+		Type = "CheckButton",
+		Value = function()
+			return ZZPetSummCheck_Config.AutoExchangeEnhancementPotions == true
+		end,
+		Callback = function(_, newValue)
+			local enabled = newValue == true or newValue == 1
+			ZZPetSummCheck_Config.AutoExchangeEnhancementPotions = enabled
+			local autoExchange = Core.AutoExchange
+			if autoExchange and autoExchange.SetEnabled then
+				autoExchange.SetEnabled(enabled)
+			end
+			SaveVariables("ZZPetSummCheck_Config")
+		end,
+		Tooltip = {
+			"|cffffd700"..Locale.Get("AUTO_EXCHANGE_DESC").."|r",
+		},
+	}
+
+	local entries = {}
+
+	if ZZPetSummCheck_Config.ShowAutoExchangeToggle ~= false then
+		table.insert(entries, autoExchangeEntry)
+	end
+
+	table.insert(entries, {
 			Title = Locale.Get("BUTTON_GOLDEGG_TITLE"),
 			Type = "Button",
 			Icon = "Interface/Addons/ZZPetSummCheck/graphics/gold_egg_icon.png",
@@ -971,8 +759,8 @@ function Core.BuildStatusDropdown()
 				true,
 				Locale.Get("BUTTON_GOLDEGG_HINT"),
 			},
-		},
-		{
+		})
+	table.insert(entries, {
 			Title = Locale.Get("BUTTON_POWERPOTION_TITLE"),
 			Type = "Button",
 			Icon = "Interface/Addons/ZZPetSummCheck/graphics/pet_growth_potion_icon.png",
@@ -986,8 +774,8 @@ function Core.BuildStatusDropdown()
 				true,
 				Locale.Get("BUTTON_POWERPOTION_HINT"),
 			},
-		},
-		{
+		})
+	table.insert(entries, {
 			Title = Locale.Get("BUTTON_FEED_MILLER_TITLE"),
 			Type = "Button",
 			Icon = "Interface/Addons/ZZPetSummCheck/graphics/miller_cake_icon.png",
@@ -1001,171 +789,13 @@ function Core.BuildStatusDropdown()
 				true,
 				Locale.Get("TOOLTIP_ACTION_MILLER_TIP"),
 			},
-		},
-	}
+		})
+
+	return entries
 end
 
 function Core.OpenStatusDropdown()
 	ZZIB.Buttons.UpdateDropdown(BTN_PET_STATUS, Core.BuildStatusDropdown())
 	ZZIB.Buttons.ToggleDropdown(BTN_PET_STATUS, true)
-end
-
-function Core.FeedAllMillerCakes()
-	StartFeedJob(FEED_CONFIGS.Miller)
-end
-
-function Core.FeedAllGoldEggs()
-	StartFeedJob(FEED_CONFIGS.GoldEgg)
-end
-
-function Core.FeedAllPowerPotions()
-	StartFeedJob(FEED_CONFIGS.PowerPotion)
-end
-
-function Core.ExecuteFeedJob(data)
-	if not data or not data.remaining or data.remaining <= 0 then
-		return
-	end
-
-	PendingFeed = data
-	PendingFeed.fedAny = data.fedAny or false
-	PendingFeed.fedTotal = data.fedTotal or 0
-
-	Lib.Timer.Remove(MILLER_FEED_TIMER_KEY)
-	Lib.Timer.Add({0, MILLER_FEED_TICK}, ProcessFeedJob, MILLER_FEED_TIMER_KEY)
-end
-
-StaticPopupDialogs = StaticPopupDialogs or {}
-StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"] = {
-	text = "",
-	button1 = TEXT("YES"),
-	button2 = TEXT("NO"),
-	OnAccept = function()
-		if PendingFeed then
-			EnableMessageSuppression()
-			ScheduleSuppressionAdjustment(PendingFeed)
-			Core.ExecuteFeedJob(PendingFeed)
-		end
-	end,
-	OnCancel = function()
-		DisableMessageSuppression()
-		Lib.Timer.Remove(MILLER_FEED_TIMER_KEY)
-		Lib.Timer.Remove(FEED_ADJUST_TIMER_KEY)
-		PendingFeed = nil
-		ActiveFeedSession = nil
-	end,
-	timeout = 0,
-	whileDead = 1,
-	exclusive = 1,
-	showAlert = 1,
-	hideOnEscape = 1,
-}
-
-local IconMenu = {
-	Page = 0,
-	ButtonsPerPage = 56,
-	Arranged = false,
-}
-local function IconMenuStartIndex()
-	return IconMenu.Page * IconMenu.ButtonsPerPage
-end
-local function IconMenuArrange()
-	if IconMenu.Arranged then
-		return
-	end
-	local anchorParent = _G["ZZPSC_IconGrid"]
-	if not anchorParent then
-		return
-	end
-	for i = 1, IconMenu.ButtonsPerPage do
-		local button = _G["ZZPSC_Icon"..i]
-		if button then
-			button:ClearAllAnchors()
-			if i == 1 then
-				button:SetAnchor("TOPLEFT", "TOPLEFT", anchorParent, 0, 0)
-			elseif i <= 7 then
-				button:SetAnchor("LEFT", "RIGHT", "ZZPSC_Icon"..(i-1), 4, 0)
-			else
-				button:SetAnchor("TOPLEFT", "BOTTOMLEFT", "ZZPSC_Icon"..(i-7), 0, 6)
-			end
-		end
-	end
-	IconMenu.Arranged = true
-end
-local function IconMenuUpdatePageLabel()
-	local label = _G["ZZPSC_PageLabel"]
-	if not label then return end
-	local totalPages = #ICONS > 0 and math.ceil(#ICONS / IconMenu.ButtonsPerPage) or 1
-	if totalPages < 1 then totalPages = 1 end
-	label:SetText(string.format("(%d/%d)", IconMenu.Page + 1, totalPages))
-end
-local function IconMenuUpdate()
-	IconMenuArrange()
-	for i = 1, IconMenu.ButtonsPerPage do
-		local button = _G["ZZPSC_Icon"..i]
-		if button then
-			local texture = _G["ZZPSC_Icon"..i.."Icon"]
-			local index = IconMenuStartIndex() + i
-			local iconKey = ICONS[index]
-			if iconKey then
-				local path = string.format("Interface/%s.png", iconKey)
-				if texture then
-					texture:SetTexture(path)
-				end
-				button:Enable()
-				button:SetChecked((Variables.IconPath or DEFAULT_ICON) == path)
-			else
-				if texture then
-					texture:SetTexture(nil)
-				end
-				button:SetChecked(false)
-				button:Disable()
-			end
-		end
-	end
-	IconMenuUpdatePageLabel()
-end
-local function IconMenuShow()
-	IconMenu.Page = 0
-	IconMenu.Arranged = false
-	IconMenuUpdate()
-	if ZZPSC_IconSelection then
-		ZZPSC_IconSelection:Show()
-	end
-end
-local function IconMenuSelect(button)
-	if not button then return end
-	local id = button:GetID()
-	local index = IconMenuStartIndex() + id
-	local iconKey = ICONS[index]
-	if not iconKey then return end
-	local path = string.format("Interface/%s.png", iconKey)
-	ApplyFn.IconPath(nil, path)
-	IconMenuUpdate()
-end
-local function IconMenuNextPage()
-	if (IconMenu.Page + 1) * IconMenu.ButtonsPerPage < #ICONS then
-		IconMenu.Page = IconMenu.Page + 1
-		IconMenuUpdate()
-	end
-end
-local function IconMenuPrevPage()
-	if IconMenu.Page > 0 then
-		IconMenu.Page = IconMenu.Page - 1
-		IconMenuUpdate()
-	end
-end
-
-function ZZPSC_OpenIconMenu()
-	IconMenuShow()
-end
-function ZZPSC_SelectIcon(this)
-	IconMenuSelect(this)
-end
-function ZZPSC_SwapPageFwd()
-	IconMenuNextPage()
-end
-function ZZPSC_SwapPageBwd()
-	IconMenuPrevPage()
 end
 

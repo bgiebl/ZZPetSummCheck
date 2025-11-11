@@ -59,4 +59,9 @@ return {
 	BUTTON_POWERPOTION_HINT = "Linksklick startet Wachstumstrank-Leveling",
 	BUTTON_POWERPOTION_WARNING = "Das Verfüttern von %d Mächtigen Begleiter-Wachstumstränken würde das Trainingspunkte-Limit von 10.000 um %d Punkte überschreiten.\n Die restlichen Trainingspunkte würden verloren gehen!\nMöchtest du trotzdem alle Tränke verfüttern?",
 	POWERPOTION_FEED_SUMMARY = "%d Mächtige Begleiter-Wachstumstränke wurden verfüttert.",
+	AUTO_EXCHANGE_LABEL = "Enhancement-Tränke automatisch tauschen",
+	AUTO_EXCHANGE_DESC = "Beim Gespräch mit Pykesile automatisch Gold-Eier gegen Enhancement-Tränke tauschen (Option 3 → Option 2), solange Eier vorhanden sind.",
+	AUTO_EXCHANGE_NO_POTIONS = "Keine Gold-Eier gefunden. Automatischer Tausch angehalten.",
+	AUTO_EXCHANGE_SETTING_LABEL = "Auto-Tausch-Schalter anzeigen",
+	AUTO_EXCHANGE_SETTING_DESC = "Zeigt das Kontrollkästchen für den Enhancement-Trank-Autotausch im Dropdown an.",
 }
