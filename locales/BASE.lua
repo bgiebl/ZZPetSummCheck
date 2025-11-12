@@ -71,5 +71,15 @@ return {
 	SKIPCAPWARNING = "Skip training cap warning",
 	SKIPCAPWARNING_DESC = "Skip the confirmation dialog when feeding would exceed the 10,000 training-point limit.",
 	START_FEEDING_MESSAGE = "Starting feeding process",
+	AUTOBUYPETFOOD = "Auto-buy pet food",
+	AUTOBUYPETFOOD_DESC = "When opening a pet shop, automatically restock Nutritious Cheese and Dessert of Happiness to a full stack (99).",
+	AUTO_BUY_PET_FOOD_LABEL = "Auto-buy pet food",
+	AUTO_BUY_PET_FOOD_DESC = "When opening a pet shop, automatically restock Nutritious Cheese and Dessert of Happiness to a full stack (99).",
+	AUTO_BUY_PET_FOOD_HEADER = "|cffffd700[ZZPetSummCheck]|r",
+	AUTO_BUY_PET_FOOD_SUMMARY = "Auto-buy: %s",
+	AUTO_BUY_PET_FOOD_ITEM = "%dx %s",
+	AUTO_BUY_PET_FOOD_INSUFFICIENT_FUNDS = "Auto-buy skipped for %s (not enough gold).",
+	AUTO_BUY_PET_FOOD_NOT_AVAILABLE = "Auto-buy skipped for %s (item not sold here).",
+	AUTO_BUY_PET_FOOD_FAILED = "Auto-buy failed for %s.",
 }
 

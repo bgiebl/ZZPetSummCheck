@@ -160,6 +160,9 @@ end
 if ZZPetSummCheck_Config.SkipCapWarning == nil then
 	ZZPetSummCheck_Config.SkipCapWarning = false
 end
+if ZZPetSummCheck_Config.AutoBuyPetFood == nil then
+	ZZPetSummCheck_Config.AutoBuyPetFood = false
+end
 
 ------------------------------------------------------------
 -- PERFORMANCE LOCALS --------------------------------------
@@ -179,6 +182,8 @@ local BUTTONS = {}
 local BAG_SLOT_MAX = 180
 local FOOD_LOYALTY_NAME = TEXT("Sys204510_name")
 local FOOD_HUNGER_NAME = TEXT("Sys204925_name")
+local FOOD_LOYALTY_ID = 204510
+local FOOD_HUNGER_ID = 204925
 local FOOD_MILLER_CAKE_NAME = TEXT("Sys204791_name")
 local FOOD_MILLER_CAKE_ID = 204791
 local GOLD_EGG_ITEM_NAME = TEXT("Sys204792_name")
@@ -198,6 +203,8 @@ Plugin.Constants.FOOD_MILLER_CAKE_ID = FOOD_MILLER_CAKE_ID
 Plugin.Constants.GOLD_EGG_ITEM_ID = GOLD_EGG_ITEM_ID
 Plugin.Constants.POWER_POTION_ITEM_ID = POWER_POTION_ITEM_ID
 Plugin.Constants.POWER_POTION_ITEM_NAME = POWER_POTION_ITEM_NAME
+Plugin.Constants.FOOD_LOYALTY_ITEM_ID = FOOD_LOYALTY_ID
+Plugin.Constants.FOOD_HUNGER_ITEM_ID = FOOD_HUNGER_ID
 
 local FEED_CONFIGS = {
 	Miller = {
@@ -247,6 +254,11 @@ local autoOk, autoErr = pcall(dofile, autoExchangePath)
 if not autoOk then
 	Lib.Print(string.format("|cffff0000Failed to load auto exchange module: %s|r", tostring(autoErr)), System, true)
 end
+local autoBuyPath = ROOT.."/auto_buy.lua"
+local autoBuyOk, autoBuyErr = pcall(dofile, autoBuyPath)
+if not autoBuyOk then
+	Lib.Print(string.format("|cffff0000Failed to load auto buy module: %s|r", tostring(autoBuyErr)), System, true)
+end
 
 local DETAIL_OPTIONS = {
 	{Key = "ShowName", Locale = "DETAIL_NAME"},
@@ -277,6 +289,13 @@ table.insert(Settings, {
 	Title = Locale.Get("SKIP_CAP_WARNING_LABEL"),
 	Description = {Locale.Get("SKIP_CAP_WARNING_DESC")},
 })
+table.insert(Settings, {
+	Name = "AutoBuyPetFood",
+	Default = false,
+	Type = "CheckButton",
+	Title = Locale.Get("AUTO_BUY_PET_FOOD_LABEL"),
+	Description = {Locale.Get("AUTO_BUY_PET_FOOD_DESC")},
+})
 for _, setting in ipairs(Settings) do
 	if setting.Name == "OpenIconMenu" then
 		setting.Description = {Locale.Get("OPENICONMENU_DESC")}
@@ -292,36 +311,43 @@ for _, setting in ipairs(Settings) do
 	end
 end
 
+local function FeedSingleItem(slot, itemName)
+	if type(GetPetFeedItem) ~= "function" or type(SetPetFeedItem) ~= "function" then
+		return false
+	end
+
+	local feedCount = GetPetFeedItem(-1) or 0
+	if feedCount <= 0 then
+		return false
+	end
+
+	for idx = 1, feedCount do
+		SetPetFeedItem(idx)
+		if GetPetFeedFoodItem() == itemName then
+			FeedPet(slot)
+			ClearPetFeedItem()
+			return true
+		end
+	end
+
+	ClearPetFeedItem()
+	return false
+end
+
 local function FeedPetUsingItem(slot, itemName, count)
 	if not count or count <= 0 then
 		return true
 	end
 
-	local total = 0
-	for bagSlot = 1, BAG_SLOT_MAX do
-		local foundSlot, _, name = GetBagItemInfo(bagSlot)
-		if name == itemName then
-			local stackCount = GetBagItemCount(foundSlot) or 0
-			total = total + stackCount
-
-			PickupBagItem(foundSlot)
-			ClickPetFeedItem()
-			while GetBagItemCount(foundSlot) and GetBagItemCount(foundSlot) > 0 and count > 0 do
-				FeedPet(slot)
-				count = count - 1
-			end
-			ClearPetFeedItem()
-
-			if count <= 0 then
-				return true
-			end
+	local fedAny = false
+	for _ = 1, count do
+		if not FeedSingleItem(slot, itemName) then
+			return fedAny
 		end
+		fedAny = true
 	end
 
-	if total <= 0 then
-		return false
-	end
-	return count <= 0
+	return fedAny
 end
 
 local function IsDetailEnabled(key)
@@ -508,6 +534,11 @@ end
 
 function ApplyFn.SkipCapWarning(_, newValue)
 	ZZPetSummCheck_Config.SkipCapWarning = newValue == true or newValue == 1
+	SaveVariables("ZZPetSummCheck_Config")
+end
+
+function ApplyFn.AutoBuyPetFood(_, newValue)
+	ZZPetSummCheck_Config.AutoBuyPetFood = newValue == true or newValue == 1
 	SaveVariables("ZZPetSummCheck_Config")
 end
 

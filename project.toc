@@ -1,6 +1,7 @@
 icon_sel/icon_data.lua
 plugin.lua
 auto_exchange.lua
+auto_buy.lua
 icon_sel/icon_menu.xml
 core_suppression.lua
 locales/BASE.lua
