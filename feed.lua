@@ -238,6 +238,28 @@ local function ProcessFeedJob()
 	end
 end
 
+local function BeginFeed(job)
+	PendingFeed = job
+	if DEFAULT_CHAT_FRAME and Locale and Locale.Get then
+		DEFAULT_CHAT_FRAME:AddMessage("|cffffd700"..Locale.Get("START_FEEDING_MESSAGE").."|r")
+	end
+	if Suppression.SetMatchers then
+		Suppression.SetMatchers({
+			TEXT_PET_FEED_SUCCESS,
+			TEXT_PET_FEED_FAILED,
+			TEXT_PET_ITEM_FULL,
+		}, {
+			TEXT_PET_FULL_WARNING,
+			TEXT_PET_ITEM_FULL,
+		})
+	end
+	if Suppression.Enable then
+		Suppression.Enable(MILLER_FEED_SUPPRESS_DURATION, MILLER_FEED_SUPPRESS_KEY)
+	end
+	ScheduleSuppressionAdjustment(job)
+	Feed.Execute(job)
+end
+
 local function StartFeedJob(config)
 	if not config then
 		return
@@ -270,6 +292,7 @@ local function StartFeedJob(config)
 	local isContinuation = ActiveFeedSession
 		and ActiveFeedSession.itemId == config.itemId
 		and ActiveFeedSession.inProgress
+	local isPetSummonedNow = type(IsPetSummoned) == "function" and IsPetSummoned(slot)
 
 	if not isContinuation then
 		UpdateActiveSession({
@@ -277,6 +300,8 @@ local function StartFeedJob(config)
 			total = totalCount,
 			inProgress = true,
 			summaryLocale = config.summaryLocale or "MILLER_FEED_SUMMARY",
+			ignoreCapWarning = ZZPetSummCheck_Config.SkipCapWarning == true,
+			petWasSummoned = isPetSummonedNow,
 		})
 	else
 		ActiveFeedSession.summaryLocale = config.summaryLocale or ActiveFeedSession.summaryLocale
@@ -284,9 +309,13 @@ local function StartFeedJob(config)
 			ActiveFeedSession.total = totalCount
 		end
 		ActiveFeedSession.inProgress = true
+		if ZZPetSummCheck_Config.SkipCapWarning == true then
+			ActiveFeedSession.ignoreCapWarning = true
+		end
 	end
 
 	local sessionTotal = ActiveFeedSession and ActiveFeedSession.total or totalCount
+	local petWasSummoned = ActiveFeedSession and ActiveFeedSession.petWasSummoned
 
 	local job = {
 		slot = slot,
@@ -306,35 +335,39 @@ local function StartFeedJob(config)
 
 	Lib.Timer.Remove(FEED_ADJUST_TIMER_KEY)
 
+	local skipCapWarning = ZZPetSummCheck_Config.SkipCapWarning == true
+	if ActiveFeedSession and ActiveFeedSession.ignoreCapWarning then
+		skipCapWarning = true
+	end
+
 	if projectedTraining > PET_TRAINING_MAX then
-		Lib.Timer.Remove(MILLER_FEED_TIMER_KEY)
-		job.capOverflow = projectedTraining - PET_TRAINING_MAX
-		job.warningLocale = config.warningLocale
-		PendingFeed = job
-		local warningKey = config.warningLocale or "BUTTON_FEED_MILLER_WARNING"
-		if StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"] then
-			StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"].text = string.format(LocaleGet(warningKey), totalCount, job.capOverflow or 0)
+		if skipCapWarning then
+			ActiveFeedSession.ignoreCapWarning = true
+		else
+			Lib.Timer.Remove(MILLER_FEED_TIMER_KEY)
+			job.capOverflow = projectedTraining - PET_TRAINING_MAX
+			job.warningLocale = config.warningLocale
+			PendingFeed = job
+			local warningKey = config.warningLocale or "BUTTON_FEED_MILLER_WARNING"
+			if StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"] then
+				StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"].text = string.format(LocaleGet(warningKey), totalCount, job.capOverflow or 0)
+			end
+			StaticPopup_Show("ZZPETSUMMCHECK_FEED_CONFIRM")
+			return
 		end
-		StaticPopup_Show("ZZPETSUMMCHECK_FEED_CONFIRM")
+	end
+
+	if petWasSummoned then
+		if FeedItemToPet and FeedItemToPet(slot, feedItemName or "") then
+			Core.UpdatePet()
+		end
+		ActiveFeedSession.inProgress = false
+		ActiveFeedSession = nil
+		PendingFeed = nil
 		return
 	end
 
-	PendingFeed = job
-	if Suppression.SetMatchers then
-		Suppression.SetMatchers({
-			TEXT_PET_FEED_SUCCESS,
-			TEXT_PET_FEED_FAILED,
-			TEXT_PET_ITEM_FULL,
-		}, {
-			TEXT_PET_FULL_WARNING,
-			TEXT_PET_ITEM_FULL,
-		})
-	end
-	if Suppression.Enable then
-		Suppression.Enable(MILLER_FEED_SUPPRESS_DURATION, MILLER_FEED_SUPPRESS_KEY)
-	end
-	ScheduleSuppressionAdjustment(job)
-	Feed.Execute(job)
+	BeginFeed(job)
 end
 
 function Feed.Start(config)
@@ -375,11 +408,10 @@ StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"] = {
 	button2 = TEXT("NO"),
 	OnAccept = function()
 		if PendingFeed then
-			if Suppression.Enable then
-				Suppression.Enable(MILLER_FEED_SUPPRESS_DURATION, MILLER_FEED_SUPPRESS_KEY)
+			if ActiveFeedSession then
+				ActiveFeedSession.ignoreCapWarning = true
 			end
-			ScheduleSuppressionAdjustment(PendingFeed)
-			Feed.Execute(PendingFeed)
+			BeginFeed(PendingFeed)
 		end
 	end,
 	OnCancel = function()

@@ -64,5 +64,12 @@ return {
 	AUTO_EXCHANGE_NO_POTIONS = "No Gold Eggs found. Auto exchange paused.",
 	AUTO_EXCHANGE_SETTING_LABEL = "Show auto-exchange toggle",
 	AUTO_EXCHANGE_SETTING_DESC = "Displays the Enhancement Potion auto-exchange checkbox in the button dropdown.",
+	SKIP_CAP_WARNING_LABEL = "Skip training cap warning",
+	SKIP_CAP_WARNING_DESC = "When feeding would exceed the 10,000 training-point cap, proceed automatically without showing the confirmation dialog.",
+	SHOWAUTOEXCHANGETOGGLE = "Show auto-exchange toggle",
+	SHOWAUTOEXCHANGETOGGLE_DESC = "Display the Enhancement Potion auto-exchange toggle inside the dropdown menu.",
+	SKIPCAPWARNING = "Skip training cap warning",
+	SKIPCAPWARNING_DESC = "Skip the confirmation dialog when feeding would exceed the 10,000 training-point limit.",
+	START_FEEDING_MESSAGE = "Starting feeding process",
 }
 

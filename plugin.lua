@@ -157,6 +157,9 @@ end
 if ZZPetSummCheck_Config.ShowAutoExchangeToggle == false then
 	ZZPetSummCheck_Config.AutoExchangeEnhancementPotions = false
 end
+if ZZPetSummCheck_Config.SkipCapWarning == nil then
+	ZZPetSummCheck_Config.SkipCapWarning = false
+end
 
 ------------------------------------------------------------
 -- PERFORMANCE LOCALS --------------------------------------
@@ -266,6 +269,13 @@ table.insert(Settings, {
 	Type = "CheckButton",
 	Title = Locale.Get("AUTO_EXCHANGE_SETTING_LABEL"),
 	Description = {Locale.Get("AUTO_EXCHANGE_SETTING_DESC")},
+})
+table.insert(Settings, {
+	Name = "SkipCapWarning",
+	Default = false,
+	Type = "CheckButton",
+	Title = Locale.Get("SKIP_CAP_WARNING_LABEL"),
+	Description = {Locale.Get("SKIP_CAP_WARNING_DESC")},
 })
 for _, setting in ipairs(Settings) do
 	if setting.Name == "OpenIconMenu" then
@@ -493,6 +503,11 @@ function ApplyFn.ShowAutoExchangeToggle(_, newValue)
 			autoExchange.SetEnabled(false)
 		end
 	end
+	SaveVariables("ZZPetSummCheck_Config")
+end
+
+function ApplyFn.SkipCapWarning(_, newValue)
+	ZZPetSummCheck_Config.SkipCapWarning = newValue == true or newValue == 1
 	SaveVariables("ZZPetSummCheck_Config")
 end
 
