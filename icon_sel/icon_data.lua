@@ -1,5 +1,6 @@
 ZZPSC_Icons = {
 	"addons/ZZPetSummCheck/graphics/default_icon",
+	"addons/ZZPetSummCheck/graphics/default_icon_with_border",
 	"icons/shop_goods/pet_troll_leopard",
 	"icons/shop_goods/black_leopard2",
 	"icons/shop_goods/decoration_pet_01",

@@ -1,7 +1,7 @@
 return {
 	PLUGIN_DESC = "A ZZInfoBar button that shows the name of a selected pet slot.",
-	AUTHOR = "Written by: ",
-	TRANSLATOR = "Translated by: Cursor Assistant",
+	AUTHOR = "Written by: Xcalmx, Yuukaa96",
+	TRANSLATOR = "Translated by: Xcalmx",
 	INITSTART = "Loading ZZPetSummCheck...",
 	INITDONE = "ZZPetSummCheck loaded.",
 	PETSTATUS = "Pet status button",
@@ -81,5 +81,6 @@ return {
 	AUTO_BUY_PET_FOOD_INSUFFICIENT_FUNDS = "Auto-buy skipped for %s (not enough gold).",
 	AUTO_BUY_PET_FOOD_NOT_AVAILABLE = "Auto-buy skipped for %s (item not sold here).",
 	AUTO_BUY_PET_FOOD_FAILED = "Auto-buy failed for %s.",
+	CURSEFORGE_TOOLTIP = "Click to open the CurseForge page in your browser.",
 }
 

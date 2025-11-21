@@ -1,7 +1,7 @@
 return {
 	PLUGIN_DESC = "Ein ZZInfobar-Plugin welches den Begleiter per Knopfdruck füttert und ruft.",
-	AUTHOR = "Autor: Xcalmx, Yuukaa96",
-	TRANSLATOR = "Übersetzung: Xcalmx",
+	AUTHOR = "Geschrieben von: Xcalmx, Yuukaa96",
+	TRANSLATOR = "Übersetzt von: Xcalmx",
 	INITSTART = "ZZPetSummCheck wird geladen...",
 	INITDONE = "ZZPetSummCheck bereit.",
 	PETSTATUS = "Begleiterstatus",
@@ -81,4 +81,5 @@ return {
 	AUTO_BUY_PET_FOOD_INSUFFICIENT_FUNDS = "Auto-Kauf für %s übersprungen (nicht genug Gold).",
 	AUTO_BUY_PET_FOOD_NOT_AVAILABLE = "Auto-Kauf für %s übersprungen (Artikel wird hier nicht verkauft).",
 	AUTO_BUY_PET_FOOD_FAILED = "Auto-Kauf für %s fehlgeschlagen.",
+	CURSEFORGE_TOOLTIP = "Klicke, um die CurseForge-Seite im Browser zu öffnen.",
 }

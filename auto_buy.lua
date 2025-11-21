@@ -13,6 +13,8 @@ local Locale = Plugin.Locale or {}
 
 Core.AutoBuyPetFood = Core.AutoBuyPetFood or {}
 local AutoBuyPetFood = Core.AutoBuyPetFood
+AutoBuyPetFood.enabled = AutoBuyPetFood.enabled or false
+AutoBuyPetFood.eventsRegistered = AutoBuyPetFood.eventsRegistered or false
 
 local Constants = Plugin.Constants or {}
 local FOOD_LOYALTY_ID = Constants.FOOD_LOYALTY_ITEM_ID or 204510
@@ -39,8 +41,14 @@ local LocaleGet = Locale.Get or function(key)
 	return locales[key] or key
 end
 
+local EVENT_KEYS = {
+	STORE_OPEN = "ZZPetSummCheck_AutoBuy_StoreOpen",
+	STORE_CLOSE = "ZZPetSummCheck_AutoBuy_StoreClose",
+	STORE_ITEMS = "ZZPetSummCheck_AutoBuy_StoreItems",
+}
+
 local function AutoBuy_ShouldRun()
-	return ZZPetSummCheck_Config and ZZPetSummCheck_Config.AutoBuyPetFood == true
+	return AutoBuyPetFood.enabled == true
 end
 
 local function AutoBuy_GetItemIdFromLink(link)
@@ -298,9 +306,38 @@ function AutoBuyPetFood.OnStoreItemsUpdated()
 	AutoBuy_Schedule(false)
 end
 
-Lib.Event.Register("STORE_OPEN", AutoBuyPetFood.OnStoreOpen, "ZZPetSummCheck_StoreOpen")
-Lib.Event.Register("STORE_CLOSE", AutoBuyPetFood.OnStoreClose, "ZZPetSummCheck_StoreClose")
-Lib.Event.Register("UPDATE_STORE_SELL_ITEMS", AutoBuyPetFood.OnStoreItemsUpdated, "ZZPetSummCheck_StoreItemsUpdated")
+local function RegisterEvents()
+	if AutoBuyPetFood.eventsRegistered then
+		return
+	end
+	Lib.Event.Register("STORE_OPEN", AutoBuyPetFood.OnStoreOpen, EVENT_KEYS.STORE_OPEN)
+	Lib.Event.Register("STORE_CLOSE", AutoBuyPetFood.OnStoreClose, EVENT_KEYS.STORE_CLOSE)
+	Lib.Event.Register("UPDATE_STORE_SELL_ITEMS", AutoBuyPetFood.OnStoreItemsUpdated, EVENT_KEYS.STORE_ITEMS)
+	AutoBuyPetFood.eventsRegistered = true
+end
+
+local function UnregisterEvents()
+	if not AutoBuyPetFood.eventsRegistered then
+		return
+	end
+	Lib.Event.Unregister("STORE_OPEN", EVENT_KEYS.STORE_OPEN)
+	Lib.Event.Unregister("STORE_CLOSE", EVENT_KEYS.STORE_CLOSE)
+	Lib.Event.Unregister("UPDATE_STORE_SELL_ITEMS", EVENT_KEYS.STORE_ITEMS)
+	AutoBuyPetFood.eventsRegistered = false
+end
+
+function AutoBuyPetFood.SetEnabled(enabled)
+	local shouldEnable = enabled == true
+	if shouldEnable then
+		AutoBuyPetFood.enabled = true
+		RegisterEvents()
+		AutoBuy_Reset()
+	else
+		AutoBuyPetFood.enabled = false
+		AutoBuy_Reset()
+		UnregisterEvents()
+	end
+end
 
 return AutoBuyPetFood
 

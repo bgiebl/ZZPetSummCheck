@@ -17,7 +17,7 @@
 -- USE OR OTHER DEALINGS IN THE SOFTWARE. ------------------
 ------------------------------------------------------------
 ZZPetSummCheck_Config = ZZPetSummCheck_Config or {}
-SaveVariables("ZZPetSummCheck_Config")
+SaveVariablesPerCharacter("ZZPetSummCheck_Config")
 if not ZZIB or ZZIB.GetBuildNumber() < 20140409164507 then
 	return
 end
@@ -34,12 +34,13 @@ for slot = 1, MAX_PET_SLOTS do
 	SLOT_ITEMS[slot] = string.format("Slot %02d", slot)
 end
 local DEFAULT_ICON = ROOT.."/graphics/default_icon.png"
+local SETTINGS_DEFAULT_ICON = ROOT.."/graphics/default_icon_with_border.png"
 
 ZZPetSummCheck = {
 	System = {
 		Name = "ZZPetSummCheck",
 		Path = ROOT,
-		Icon = ROOT.."/graphics/default_icon.png",
+		Icon = SETTINGS_DEFAULT_ICON,
 		Version = VERSION,
 		Author = "Cursor Assistant",
 		Debug = false,
@@ -205,6 +206,7 @@ Plugin.Constants.POWER_POTION_ITEM_ID = POWER_POTION_ITEM_ID
 Plugin.Constants.POWER_POTION_ITEM_NAME = POWER_POTION_ITEM_NAME
 Plugin.Constants.FOOD_LOYALTY_ITEM_ID = FOOD_LOYALTY_ID
 Plugin.Constants.FOOD_HUNGER_ITEM_ID = FOOD_HUNGER_ID
+Plugin.Constants.SETTINGS_DEFAULT_ICON = SETTINGS_DEFAULT_ICON
 
 local FEED_CONFIGS = {
 	Miller = {
@@ -296,6 +298,14 @@ table.insert(Settings, {
 	Title = Locale.Get("AUTO_BUY_PET_FOOD_LABEL"),
 	Description = {Locale.Get("AUTO_BUY_PET_FOOD_DESC")},
 })
+local function EnsureConfigDefaults()
+	for _, setting in ipairs(Settings) do
+		if setting.Default ~= nil and ZZPetSummCheck_Config[setting.Name] == nil then
+			ZZPetSummCheck_Config[setting.Name] = setting.Default
+		end
+	end
+	SaveVariablesPerCharacter("ZZPetSummCheck_Config")
+end
 for _, setting in ipairs(Settings) do
 	if setting.Name == "OpenIconMenu" then
 		setting.Description = {Locale.Get("OPENICONMENU_DESC")}
@@ -350,6 +360,13 @@ local function FeedPetUsingItem(slot, itemName, count)
 	return fedAny
 end
 
+local function EscapePercentSymbols(text)
+	if type(text) ~= "string" then
+		return ""
+	end
+	return text:gsub("%%", "%%%%")
+end
+
 local function IsDetailEnabled(key)
 	local value = DetailConfig[key]
 	if value == nil then
@@ -397,7 +414,7 @@ end
 
 function Core.Init()
 	Lib.Print(Locale.Get("INITSTART"), System, true)
-	ZZIB.Tools.Config.Check("ZZPetSummCheck_Config", Settings)
+	EnsureConfigDefaults()
 	if type(ZZPetSummCheck_Config["IconPath"]) ~= "string" then
 		ZZPetSummCheck_Config["IconPath"] = ""
 	end
@@ -428,6 +445,10 @@ function Core.Init()
 	local autoExchange = Core.AutoExchange
 	if autoExchange and autoExchange.SetEnabled then
 		autoExchange.SetEnabled(ZZPetSummCheck_Config.AutoExchangeEnhancementPotions)
+	end
+	local autoBuy = Core.AutoBuyPetFood
+	if autoBuy and autoBuy.SetEnabled then
+		autoBuy.SetEnabled(ZZPetSummCheck_Config.AutoBuyPetFood == true)
 	end
 	Lib.Print(Locale.Get("INITDONE"), System, true)
 end
@@ -505,7 +526,7 @@ end
 function ApplyFn.IconPath(_, newValue)
 	if newValue ~= nil and ZZPetSummCheck_Config["IconPath"] ~= newValue then
 		ZZPetSummCheck_Config["IconPath"] = newValue
-		SaveVariables("ZZPetSummCheck_Config")
+		SaveVariablesPerCharacter("ZZPetSummCheck_Config")
 	end
 	local stored = ZZPetSummCheck_Config["IconPath"]
 	if stored == nil then
@@ -520,7 +541,12 @@ function ApplyFn.IconPath(_, newValue)
 end
 
 function ApplyFn.ShowAutoExchangeToggle(_, newValue)
-	local enabled = newValue == true or newValue == 1
+	local enabled
+	if newValue == nil then
+		enabled = ZZPetSummCheck_Config.ShowAutoExchangeToggle ~= false
+	else
+		enabled = newValue == true or newValue == 1
+	end
 	ZZPetSummCheck_Config.ShowAutoExchangeToggle = enabled
 	if not enabled then
 		ZZPetSummCheck_Config.AutoExchangeEnhancementPotions = false
@@ -529,17 +555,30 @@ function ApplyFn.ShowAutoExchangeToggle(_, newValue)
 			autoExchange.SetEnabled(false)
 		end
 	end
-	SaveVariables("ZZPetSummCheck_Config")
+	SaveVariablesPerCharacter("ZZPetSummCheck_Config")
 end
 
 function ApplyFn.SkipCapWarning(_, newValue)
+	if newValue == nil then
+		newValue = ZZPetSummCheck_Config.SkipCapWarning
+	end
 	ZZPetSummCheck_Config.SkipCapWarning = newValue == true or newValue == 1
-	SaveVariables("ZZPetSummCheck_Config")
+	SaveVariablesPerCharacter("ZZPetSummCheck_Config")
 end
 
 function ApplyFn.AutoBuyPetFood(_, newValue)
-	ZZPetSummCheck_Config.AutoBuyPetFood = newValue == true or newValue == 1
-	SaveVariables("ZZPetSummCheck_Config")
+	local enabled
+	if newValue == nil then
+		enabled = ZZPetSummCheck_Config.AutoBuyPetFood == true
+	else
+		enabled = newValue == true or newValue == 1
+	end
+	ZZPetSummCheck_Config.AutoBuyPetFood = enabled
+	local autoBuy = Core.AutoBuyPetFood
+	if autoBuy and autoBuy.SetEnabled then
+		autoBuy.SetEnabled(enabled)
+	end
+	SaveVariablesPerCharacter("ZZPetSummCheck_Config")
 end
 
 ------------------------------------------------------------
@@ -666,10 +705,21 @@ function UpdateTooltip.PetStatus()
 			table.insert(content, {Locale.Get("TOOLTIP_PET_HUNGER"), hungerPercent})
 		end
 		if IsDetailEnabled("ShowExperience") then
-			local nextLevelExp = LevelExp and LevelExp[(Variables.PetLevel or 0) + 1] or 0
+			local petLevel = Variables.PetLevel or 0
+			local nextLevelExp = 0
 			local currentExp = Variables.PetExperience or 0
-			local expPercent = nextLevelExp > 0 and (currentExp / nextLevelExp * 100) or 0
-			local experienceLine = string.format("%d / %d (%.2f%%)", currentExp, nextLevelExp, expPercent)
+			local experienceLine
+			
+			if petLevel > 0 and petLevel < 100 and LevelExp and type(LevelExp) == "table" then
+				nextLevelExp = LevelExp[petLevel] or 0
+				local expPercent = nextLevelExp > 0 and (currentExp / nextLevelExp * 100) or 0
+				experienceLine = string.format("%d / %d (%.2f%%)", currentExp, nextLevelExp, expPercent)
+			elseif petLevel == 100 then
+				experienceLine = string.format("%d (Max Level)", currentExp)
+			else
+				experienceLine = string.format("%d / --", currentExp)
+			end
+			
 			table.insert(content, {Locale.Get("TOOLTIP_PET_EXPERIENCE"), experienceLine})
 		end
 		if IsDetailEnabled("ShowTalent") then
@@ -694,12 +744,16 @@ function UpdateTooltip.PetStatus()
 		local tooltip = {
 			Title = Locale.Get("TOOLTIP_TITLE"),
 			Content = content,
+			Width = 100,
 		}
 		if #content > 0 then
 			table.insert(tooltip.Content, true)
 		end
 		table.insert(tooltip.Content, feedHint)
-		table.insert(tooltip.Content, {Locale.Get("TOOLTIP_ACTION_FEED_REQUIREMENT"), FOOD_LOYALTY_NAME..", "..FOOD_HUNGER_NAME})
+		local loyaltyName = FOOD_LOYALTY_NAME or ""
+		local hungerName = FOOD_HUNGER_NAME or ""
+		local requirementText = string.format("%s,\n%s", loyaltyName, hungerName)
+		table.insert(tooltip.Content, {Locale.Get("TOOLTIP_ACTION_FEED_REQUIREMENT"), requirementText})
 		ZZIB.Buttons.UpdateTooltip(BTN_PET_STATUS, tooltip)
 	else
 		local tooltip = {
@@ -708,6 +762,7 @@ function UpdateTooltip.PetStatus()
 				{"|cffffd700"..Locale.Get("TOOLTIP_PET_SLOT").."|r", "|cffffffff"..string.format(Locale.Get("TOOLTIP_SLOT_VALUE"), slot).."|r"},
 				"|cffff0000"..Locale.Get("TOOLTIP_NO_PET").."|r",
 			},
+			Width = 100,
 		}
 		ZZIB.Buttons.UpdateTooltip(BTN_PET_STATUS, tooltip)
 	end
@@ -778,7 +833,7 @@ function Core.BuildStatusDropdown()
 			if autoExchange and autoExchange.SetEnabled then
 				autoExchange.SetEnabled(enabled)
 			end
-			SaveVariables("ZZPetSummCheck_Config")
+			SaveVariablesPerCharacter("ZZPetSummCheck_Config")
 		end,
 		Tooltip = {
 			"|cffffd700"..Locale.Get("AUTO_EXCHANGE_DESC").."|r",
