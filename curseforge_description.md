@@ -3,7 +3,7 @@
 A comprehensive ZZInfoBar plugin for Runes of Magic that provides powerful pet management features, including quick feeding, summoning, automated pet care, and bulk leveling options.
 
 Why "yet another pet plugin" for ZZInfoBar?
-There is already ZZMyPet -->
+There is already ZZMyPet →
 I was missing the behaviour of the PetSummCheck button: Feeding does not have to be done manually but is done automatically when summoning the pet.
 Thats why I created this plugin: to use the power of PetSummCheck as an ZZInfoBar user.
 
