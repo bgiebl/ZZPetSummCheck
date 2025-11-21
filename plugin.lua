@@ -42,7 +42,7 @@ ZZPetSummCheck = {
 		Path = ROOT,
 		Icon = SETTINGS_DEFAULT_ICON,
 		Version = VERSION,
-		Author = "Cursor Assistant",
+		Author = "Xcalmx, Yuukaa96",
 		Debug = false,
 		StandartsSet = false,
 	},
@@ -785,6 +785,19 @@ function Core.UpdateIcon()
 	end
 end
 function Core.OpenIconMenu()
+	if awsmDropdown then
+		awsmDropdown.Close()
+		-- Wait a moment for dropdown to fully close before opening icon menu
+		if Lib and Lib.Timer then
+			Lib.Timer.Remove("ZZPSC_OpenIconMenuDelay")
+			Lib.Timer.Add({0.1}, function()
+				if ZZPSC_IconSelection then
+					ZZPSC_OpenIconMenu()
+				end
+			end, "ZZPSC_OpenIconMenuDelay")
+			return
+		end
+	end
 	if ZZPSC_IconSelection then
 		ZZPSC_OpenIconMenu()
 	end

@@ -71,6 +71,7 @@ return {
 	SKIPCAPWARNING = "Pomiń ostrzeżenie o limicie treningu",
 	SKIPCAPWARNING_DESC = "Pomija okno dialogowe potwierdzenia, gdy karmienie przekroczyłoby limit 10 000 punktów treningu.",
 	START_FEEDING_MESSAGE = "Rozpoczynanie procesu karmienia",
+	CAP_WARNING_FOOTNOTE = "(Możesz ustawić, aby pominąć ten komunikat w menu ustawień)",
 	AUTOBUYPETFOOD = "Automatyczny zakup jedzenia dla zwierzaka",
 	AUTOBUYPETFOOD_DESC = "Przy otwieraniu sklepu ze zwierzakami, automatycznie uzupełniaj Pożywny Ser i Deser Szczęścia do pełnego stosu (99).",
 	AUTO_BUY_PET_FOOD_LABEL = "Automatyczny zakup jedzenia dla zwierzaka",

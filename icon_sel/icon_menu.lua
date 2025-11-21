@@ -1,5 +1,8 @@
 ------------------------------------------------------------
 -- ICON MENU MODULE ----------------------------------------
+-- This file is part of the icon_sel directory
+-- Copyright (c) 2024 Yuukaa96 - All Rights Reserved
+-- See icon_sel/LICENSE.txt for details
 ------------------------------------------------------------
 local Plugin = ZZPetSummCheck
 if not Plugin then
@@ -88,6 +91,9 @@ function ZZPSC_OpenIconMenu()
 	IconMenuState.Arranged = false
 	Update()
 	if ZZPSC_IconSelection then
+		-- Ensure frame is on top and properly configured
+		ZZPSC_IconSelection:SetFrameStrata("DIALOG")
+		ZZPSC_IconSelection:SetFrameLevel(100)
 		ZZPSC_IconSelection:Show()
 	end
 end

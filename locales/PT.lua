@@ -71,6 +71,7 @@ return {
 	SKIPCAPWARNING = "Ignorar aviso de limite de treinamento",
 	SKIPCAPWARNING_DESC = "Ignora a caixa de diálogo de confirmação quando a alimentação excederia o limite de 10.000 pontos de treinamento.",
 	START_FEEDING_MESSAGE = "Iniciando processo de alimentação",
+	CAP_WARNING_FOOTNOTE = "(Você pode configurar para suprimir esta mensagem no menu de configurações)",
 	AUTOBUYPETFOOD = "Comprar automaticamente comida de mascote",
 	AUTOBUYPETFOOD_DESC = "Ao abrir uma loja de mascotes, reabastecer automaticamente Queijo Nutritivo e Sobremesa da Felicidade até uma pilha completa (99).",
 	AUTO_BUY_PET_FOOD_LABEL = "Comprar automaticamente comida de mascote",

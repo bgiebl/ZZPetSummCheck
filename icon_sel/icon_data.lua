@@ -1,3 +1,7 @@
+-- This file is part of the icon_sel directory
+-- Copyright (c) 2024 Yuukaa96 - All Rights Reserved
+-- See icon_sel/LICENSE.txt for details
+
 ZZPSC_Icons = {
 	"addons/ZZPetSummCheck/graphics/default_icon",
 	"addons/ZZPetSummCheck/graphics/default_icon_with_border",

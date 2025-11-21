@@ -71,6 +71,7 @@ return {
 	SKIPCAPWARNING = "Salta avviso limite addestramento",
 	SKIPCAPWARNING_DESC = "Salta la finestra di dialogo di conferma quando l'alimentazione supererebbe il limite di 10.000 punti di addestramento.",
 	START_FEEDING_MESSAGE = "Avvio processo di alimentazione",
+	CAP_WARNING_FOOTNOTE = "(Puoi impostare per sopprimere questo messaggio nel menu delle impostazioni)",
 	AUTOBUYPETFOOD = "Acquista automaticamente cibo per animali",
 	AUTOBUYPETFOOD_DESC = "Quando apri un negozio di animali, rifornisci automaticamente Formaggio Nutriente e Dessert della Felicità fino a una pila completa (99).",
 	AUTO_BUY_PET_FOOD_LABEL = "Acquista automaticamente cibo per animali",

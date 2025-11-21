@@ -1,6 +1,6 @@
 return {
 	PLUGIN_DESC = "Ein ZZInfobar-Plugin welches den Begleiter per Knopfdruck füttert und ruft.",
-	AUTHOR = "Geschrieben von: Xcalmx, Yuukaa96",
+	AUTHOR = "Geschrieben von:",
 	TRANSLATOR = "Übersetzt von: Xcalmx",
 	INITSTART = "ZZPetSummCheck wird geladen...",
 	INITDONE = "ZZPetSummCheck bereit.",
@@ -71,6 +71,7 @@ return {
 	SKIPCAPWARNING = "Warnung vor Trainingslimit überspringen",
 	SKIPCAPWARNING_DESC = "Überspringt den Bestätigungsdialog, wenn beim Füttern das Trainingspunkte-Limit von 10.000 überschritten würde.",
 	START_FEEDING_MESSAGE = "Fütterungsvorgang wird gestartet",
+	CAP_WARNING_FOOTNOTE = "(Du kannst diese Nachricht in den Einstellungen unterdrücken)",
 	AUTOBUYPETFOOD = "Begleiterfutter automatisch kaufen",
 	AUTOBUYPETFOOD_DESC = "Beim Öffnen eines Begleiter-Händlers werden Nahrhafter Käse und Dessert des Glücks automatisch auf einen vollen Stapel (99) aufgefüllt.",
 	AUTO_BUY_PET_FOOD_LABEL = "Begleiterfutter automatisch kaufen",

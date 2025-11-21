@@ -71,6 +71,7 @@ return {
 	SKIPCAPWARNING = "Ignorer l'avertissement de limite d'entraînement",
 	SKIPCAPWARNING_DESC = "Ignore la boîte de dialogue de confirmation lorsque l'alimentation dépasserait la limite de 10 000 points d'entraînement.",
 	START_FEEDING_MESSAGE = "Démarrage du processus d'alimentation",
+	CAP_WARNING_FOOTNOTE = "(Vous pouvez configurer pour supprimer ce message dans le menu des paramètres)",
 	AUTOBUYPETFOOD = "Acheter automatiquement la nourriture pour animal",
 	AUTOBUYPETFOOD_DESC = "Lors de l'ouverture d'une boutique d'animaux, réapprovisionner automatiquement le Fromage Nourrissant et le Dessert du Bonheur jusqu'à une pile complète (99).",
 	AUTO_BUY_PET_FOOD_LABEL = "Acheter automatiquement la nourriture pour animal",

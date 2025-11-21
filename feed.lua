@@ -240,8 +240,10 @@ end
 
 local function BeginFeed(job)
 	PendingFeed = job
-	if DEFAULT_CHAT_FRAME and Locale and Locale.Get then
-		DEFAULT_CHAT_FRAME:AddMessage("|cffffd700"..Locale.Get("START_FEEDING_MESSAGE").."|r")
+	if not job.isContinuation then
+		if DEFAULT_CHAT_FRAME and Locale and Locale.Get then
+			DEFAULT_CHAT_FRAME:AddMessage("|cffffd700"..Locale.Get("START_FEEDING_MESSAGE").."|r")
+		end
 	end
 	if Suppression.SetMatchers then
 		Suppression.SetMatchers({
@@ -331,6 +333,7 @@ local function StartFeedJob(config)
 		initialCount = totalCount,
 		sessionTotal = sessionTotal,
 		sessionItemId = config.itemId,
+		isContinuation = isContinuation,
 	}
 
 	Lib.Timer.Remove(FEED_ADJUST_TIMER_KEY)
@@ -350,7 +353,9 @@ local function StartFeedJob(config)
 			PendingFeed = job
 			local warningKey = config.warningLocale or "BUTTON_FEED_MILLER_WARNING"
 			if StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"] then
-				StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"].text = string.format(LocaleGet(warningKey), totalCount, job.capOverflow or 0)
+				local warningText = string.format(LocaleGet(warningKey), totalCount, job.capOverflow or 0)
+				local footnote = LocaleGet("CAP_WARNING_FOOTNOTE")
+				StaticPopupDialogs["ZZPETSUMMCHECK_FEED_CONFIRM"].text = warningText .. "\n\n" .. footnote
 			end
 			StaticPopup_Show("ZZPETSUMMCHECK_FEED_CONFIRM")
 			return

@@ -71,6 +71,7 @@ return {
 	SKIPCAPWARNING = "Skip training cap warning",
 	SKIPCAPWARNING_DESC = "Skip the confirmation dialog when feeding would exceed the 10,000 training-point limit.",
 	START_FEEDING_MESSAGE = "Starting feeding process",
+	CAP_WARNING_FOOTNOTE = "(You can set to supress this message in the settings menu)",
 	AUTOBUYPETFOOD = "Auto-buy pet food",
 	AUTOBUYPETFOOD_DESC = "When opening a pet shop, automatically restock Nutritious Cheese and Dessert of Happiness to a full stack (99).",
 	AUTO_BUY_PET_FOOD_LABEL = "Auto-buy pet food",

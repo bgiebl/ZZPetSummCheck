@@ -1,3 +1,8 @@
+<!--
+	This file is part of the icon_sel directory
+	Copyright (c) 2024 Yuukaa96 - All Rights Reserved
+	See icon_sel/LICENSE.txt for details
+-->
 <Ui xmlns="http://www.runewaker.com/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.runewaker.com/UI.xsd">
 	<CheckButton name="ZZPSC_IconTemplate" autoChecked="false" virtual="true">
 		<Scripts>
@@ -54,6 +59,12 @@
 				</Offset>
 			</Anchor>
 		</Anchors>
+		<Scripts>
+			<OnShow>
+				this:SetFrameStrata("DIALOG");
+				this:SetFrameLevel(100);
+			</OnShow>
+		</Scripts>
 		<Layers>
 			<Layer>
 				<FontString name="ZZPSC_Title" inherits="GameTitleFont" text="Pet Icon Auswahl">
